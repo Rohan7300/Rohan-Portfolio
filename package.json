@@ -11,7 +11,11 @@
     "check": "npm run lint && npm run audit:prod && npm run build"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.30",
+    "better-auth": "^1.7.30",
+    "mongodb": "^7.10.0",
     "next": "^16.5.0",
+    "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
@@ -19,5 +23,7 @@
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.5.0"
   },
-  "engines": { "node": ">=20.9.0" }
+  "engines": {
+    "node": ">=20.19.0"
+  }
 }

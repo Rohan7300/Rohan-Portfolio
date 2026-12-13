@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
 import profile from "@/data/profile";
 import SiteNav from "@/components/SiteNav";
+import AssistantChat from "@/components/AssistantChat";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display", display: "swap" });
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
       <body>
         <SiteNav />
         {children}
+        <AssistantChat />
         <footer className="site-footer">
           <span>© 2026 {profile.name}</span>
           <span>Thoughtful infrastructure, shipped steadily.</span>
