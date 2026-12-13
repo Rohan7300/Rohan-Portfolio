@@ -21,7 +21,7 @@
 
 ## Follow-up
 
-- Add Resend and OpenAI credentials to the production secret manager, verify the sender domain, and run real email-verification, password-reset, and assistant-answer tests.
+- Add Resend and Google AI Studio credentials to the production secret manager, verify the sender domain, and run real email-verification, password-reset, and assistant-answer tests.
 - Add chatbot usage budgets, answer-quality checks, and operational monitoring before making it available at higher traffic.
 - Add moderation, report/flag workflows, and an admin review queue before opening public posting broadly.
 - Add retention/deletion controls for community content.
@@ -46,8 +46,8 @@
 - Added MongoDB-backed email/password accounts, email verification, password reset, persistent sessions, and logout through Better Auth.
 - Added authenticator-app TOTP MFA, single-use recovery codes, trusted-device sessions, and an account security screen.
 - Required a verified email and enabled MFA on the server before users can post or reply; post authors now come from the verified session, not request data.
-- Added a DevOps assistant panel and a server-only OpenAI Responses API route with bounded text input, request limits, no model tools, and no database imports.
-- Documented server-only `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, and `OPENAI_API_KEY` configuration. Provider credentials are intentionally not stored in the repository.
+- Added a DevOps assistant panel and a server-only Gemini API route using `gemini-3.5-flash-lite`, with bounded text input, quota-specific errors, request limits, no model tools, and no database imports.
+- Documented server-only `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM`, and `api_key` configuration. Provider credentials are intentionally not stored in the repository.
 - Verified full checks and fail-closed behavior with missing mail/AI credentials; live email and generated AI answers need configured provider keys.
 - Deferred moderation/admin review and community retention controls.
 

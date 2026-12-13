@@ -1,4 +1,4 @@
-import { isAssistantRequestAllowed, readAssistantMessages } from "@/lib/assistantApi";
+import { classifyGeminiFailure, isAssistantRequestAllowed, readAssistantMessages } from "@/lib/assistantApi";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,35 +13,41 @@ export async function POST(request) {
   const { messages, error } = await readAssistantMessages(request);
   if (error) return error;
 
-  const apiKey = process.env.OPENAI_API_KEY;
+  const apiKey = process.env.api_key;
   if (!apiKey) return Response.json({ error: "The assistant is not configured yet." }, { status: 503 });
+  const configuredModel = process.env.name?.trim() || "";
+  const model = /^gemini-[A-Za-z0-9._-]+$/.test(configuredModel) ? configuredModel : "gemini-3.5-flash-lite";
 
   try {
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
+    const upstream = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        instructions: SYSTEM_PROMPT,
-        input: messages,
-        max_output_tokens: 500,
-        store: false,
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: messages.map((message) => ({
+          role: message.role === "assistant" ? "model" : "user",
+          parts: [{ text: message.content }],
+        })),
+        generationConfig: { maxOutputTokens: 500, temperature: 0.4 },
       }),
     });
 
-    if (!upstream.ok) return Response.json({ error: "The assistant could not answer right now." }, { status: 502 });
     const result = await upstream.json();
-    const answer = (result.output || [])
-      .flatMap((item) => item.content || [])
-      .filter((item) => item.type === "output_text")
-      .map((item) => item.text)
+    if (!upstream.ok) {
+      const error = result.error || {};
+      const failure = classifyGeminiFailure(upstream.status, error.status, error.message);
+      return Response.json({ error: failure.error }, { status: failure.status });
+    }
+
+    const answer = (result.candidates?.[0]?.content?.parts || [])
+      .map((part) => part.text || "")
       .join("\n")
       .trim();
 
     if (!answer) return Response.json({ error: "The assistant returned an empty answer. Please try again." }, { status: 502 });
     return Response.json({ answer });
   } catch {
-    return Response.json({ error: "The assistant could not connect right now." }, { status: 502 });
+    return Response.json({ error: "The assistant is out of service right now. Please try again later." }, { status: 503 });
   }
 }

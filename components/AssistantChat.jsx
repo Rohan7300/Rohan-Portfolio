@@ -74,7 +74,7 @@ export default function AssistantChat() {
             ))}
             {sending && <p className="assistant-message assistant-busy">Thinking…</p>}
           </div>
-          {!assistantReady && <p className="assistant-unavailable" role="status">The assistant is unavailable until the site owner configures its private API key.</p>}
+          {!assistantReady && <p className="assistant-unavailable" role="status">The assistant is unavailable until the site owner configures a private Google AI Studio key.</p>}
           {assistantReady && messages.length === 1 && (
             <div className="assistant-starters" aria-label="Suggested questions">
               {starters.map((starter) => <button key={starter} type="button" onClick={() => setDraft(starter)}>{starter}</button>)}
